@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Achados e Perdidos - IFMS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="titulo">
+        <img src="https://integra.ifms.edu.br/img/logos/ifms/logo-instituto-horizontal-branco.png" width="400px" height="100px" alt="Logo IFMS">
+        <div class="tit"><h1>ACHADOS E PERDIDOS</h1></div>
+    </div>
+    <div class="fundo">
+        <form class="formulario" action="/cadastrar" method="POST" enctype="multipart/form-data">
+            <div class="in">
+                <label for="nome">NOME DO DONO DO ITEM:</label>
+                <input type="text" id="nome" name="nome" required>
+            </div>
+            <div class="in">
+                <label for="item">ITEM PERDIDO:</label>
+                <input type="text" id="item" name="item" required>
+            </div>
+            <div class="in">
+                <label for="detalhes">DETALHES DO ITEM PERDIDO:</label>
+                <textarea id="detalhes" name="detalhes" rows="2"></textarea>
+            </div>
+            <div class="in">
+                <label for="imagem">IMAGEM DO ITEM:</label>
+                <input type="file" id="imagem" name="imagem" accept="image/*">
+            </div>
+            <div class="in">
+                <label for="lugar">ÚLTIMO LUGAR QUE O ITEM FOI VISTO:</label>
+                <input type="text" id="lugar" name="lugar" required>
+            </div>
+            <div class="in">
+                <label for="contato">CONTATO (CELULAR OU EMAIL):</label>
+                <input type="text" id="contato" name="contato" required>
+            </div>
+            <button type="submit" class="bot">ENVIAR</button>
+        </form>
+
+        <div id="itens" class="caixadireita"></div>
+    </div>
+
+    <script>
+        async function carregarItens() {
+            const resposta = await fetch('/itens');
+            const lista = await resposta.json();
+            const caixa = document.getElementById('itens');
+            
+            caixa.innerHTML = '';
+
+            lista.forEach(dado => {
+                caixa.innerHTML += `
+                    <div class="card-item">
+                        ${dado.imagem ? `<img src="${dado.imagem}" alt="${dado.item}">` : ''}
+                        <p><strong>ITEM:</strong> ${dado.item}</p>
+                        <p><strong>DONO:</strong> ${dado.nome}</p>
+                        <p><strong>DETALHES:</strong> ${dado.detalhes || 'Sem detalhes'}</p>
+                        <p><strong>LOCAL:</strong> ${dado.lugar}</p>
+                        <p><strong>CONTATO:</strong> ${dado.contato}</p>
+                    </div>
+                `;
+            });
+        }
+
+        carregarItens();
+    </script>
+</body>
+</html>
