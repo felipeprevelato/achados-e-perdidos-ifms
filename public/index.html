@@ -4,68 +4,259 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Achados e Perdidos - IFMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="titulo">
-        <img src="https://integra.ifms.edu.br/img/logos/ifms/logo-instituto-horizontal-branco.png" width="400px" height="100px" alt="Logo IFMS">
-        <div class="tit"><h1>ACHADOS E PERDIDOS</h1></div>
-    </div>
-    <div class="fundo">
-        <form class="formulario" action="/cadastrar" method="POST" enctype="multipart/form-data">
+    <header class="titulo">
+        <div class="logo-area" onclick="mostrarSecao('landing')">
+            <img src="https://integra.ifms.edu.br/img/logos/ifms/logo-instituto-horizontal-branco.png" alt="Logo IFMS">
+        </div>
+        <div class="tit">
+            <h1>ACHADOS E PERDIDOS</h1>
+        </div>
+        <nav class="nav-topo" id="barra-navegacao">
+            <button type="button" class="btn-nav" onclick="mostrarSecao('landing')">Início</button>
+            <button type="button" class="btn-nav" onclick="mostrarSecao('mural')">Ver Mural</button>
+            <button type="button" class="btn-nav destaque" onclick="mostrarSecao('login')">Entrar / Cadastrar</button>
+        </nav>
+    </header>
+
+    <!-- SEÇÃO 1: LANDING PAGE -->
+    <main id="secao-landing" class="landing-container">
+        <section class="hero">
+            <span class="badge-ifms">Comunidade Acadêmica IFMS</span>
+            <h2>Perdeu ou encontrou algo no Campus?</h2>
+            <p>
+                O portal de <strong>Achados e Perdidos do IFMS</strong> conecta estudantes, professores e técnicos para divulgar objetos encontrados ou perdidos nas dependências do instituto, facilitando a devolução rápida e segura.
+            </p>
+            <div class="hero-botoes">
+                <button type="button" class="bot-landing" onclick="irParaRegistro()">Registrar Item Perdido / Achado</button>
+                <button type="button" class="bot-landing secundario" onclick="mostrarSecao('mural')">Consultar Mural de Itens</button>
+            </div>
+        </section>
+
+        <section class="passos">
+            <div class="card-passo">
+                <div class="numero-passo">1</div>
+                <h3>Identifique-se</h3>
+                <p>Crie sua conta gratuita com nome e e-mail para registrar ocorrências com segurança no sistema.</p>
+            </div>
+            <div class="card-passo">
+                <div class="numero-passo">2</div>
+                <h3>Publique os Detalhes</h3>
+                <p>Informe o item, o último local onde foi visto, uma foto nítida e seu contato para retorno.</p>
+            </div>
+            <div class="card-passo">
+                <div class="numero-passo">3</div>
+                <h3>Recupere seu Pertence</h3>
+                <p>Consulte o mural atualizado em tempo real e entre em contato direto com quem registrou.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- SEÇÃO 2: LOGIN E CADASTRO -->
+    <section id="secao-login" style="display: none;">
+        <div id="alerta-erro" class="alerta" style="display: none;"></div>
+
+        <div class="auth-container">
+            <form class="formulario auth-box" action="/entrar" method="POST">
+                <h2>ENTRAR NA CONTA</h2>
+                <div class="in">
+                    <label for="login-email">E-mail</label>
+                    <input type="email" id="login-email" name="email" placeholder="seuemail@exemplo.com" required>
+                </div>
+                <div class="in">
+                    <label for="login-senha">Senha</label>
+                    <input type="password" id="login-senha" name="senha" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="bot">ENTRAR</button>
+            </form>
+
+            <form class="formulario auth-box" action="/registrar" method="POST">
+                <h2>CRIAR NOVA CONTA</h2>
+                <div class="in">
+                    <label for="reg-nome">Seu Nome</label>
+                    <input type="text" id="reg-nome" name="nome" placeholder="Nome completo" required>
+                </div>
+                <div class="in">
+                    <label for="reg-email">E-mail</label>
+                    <input type="email" id="reg-email" name="email" placeholder="seuemail@exemplo.com" required>
+                </div>
+                <div class="in">
+                    <label for="reg-senha">Senha</label>
+                    <input type="password" id="reg-senha" name="senha" placeholder="Crie uma senha" required>
+                </div>
+                <button type="submit" class="bot">CADASTRAR</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- SEÇÃO 3: SOMENTE CONSULTA DO MURAL -->
+    <section id="secao-mural" class="fundo" style="display: none;">
+        <div id="itens" class="caixadireita mural-cheio"></div>
+    </section>
+
+    <!-- SEÇÃO 4: SOMENTE REGISTRAR ITEM -->
+    <section id="secao-registrar" class="registrar-container" style="display: none;">
+        <form id="form-cadastro" class="formulario form-tela-cheia" action="/cadastrar" method="POST" enctype="multipart/form-data">
+            <h2>REGISTRAR ITEM PERDIDO / ACHADO</h2>
             <div class="in">
-                <label for="nome">NOME DO DONO DO ITEM:</label>
+                <label for="nome">Seu Nome / Responsável</label>
                 <input type="text" id="nome" name="nome" required>
             </div>
             <div class="in">
-                <label for="item">ITEM PERDIDO:</label>
-                <input type="text" id="item" name="item" required>
+                <label for="item">Item Perdido ou Achado</label>
+                <input type="text" id="item" name="item" placeholder="Ex: Garrafa térmica azul" required>
+            </div>
+            <div class="in campo-largo">
+                <label for="detalhes">Detalhes do Item</label>
+                <textarea id="detalhes" name="detalhes" rows="3" placeholder="Marca, cor, adesivos..."></textarea>
             </div>
             <div class="in">
-                <label for="detalhes">DETALHES DO ITEM PERDIDO:</label>
-                <textarea id="detalhes" name="detalhes" rows="2"></textarea>
-            </div>
-            <div class="in">
-                <label for="imagem">IMAGEM DO ITEM:</label>
+                <label for="imagem">Foto do Item</label>
                 <input type="file" id="imagem" name="imagem" accept="image/*">
             </div>
             <div class="in">
-                <label for="lugar">ÚLTIMO LUGAR QUE O ITEM FOI VISTO:</label>
-                <input type="text" id="lugar" name="lugar" required>
+                <label for="lugar">Último Lugar Visto / Encontrado</label>
+                <input type="text" id="lugar" name="lugar" placeholder="Ex: Biblioteca, Bloco B" required>
             </div>
-            <div class="in">
-                <label for="contato">CONTATO (CELULAR OU EMAIL):</label>
-                <input type="text" id="contato" name="contato" required>
+            <div class="in campo-largo">
+                <label for="contato">Contato (Celular ou E-mail)</label>
+                <input type="text" id="contato" name="contato" placeholder="(67) 99999-9999" required>
             </div>
-            <button type="submit" class="bot">ENVIAR</button>
+            <button type="submit" class="bot campo-largo" id="btn-enviar">PUBLICAR ITEM</button>
         </form>
-
-        <div id="itens" class="caixadireita"></div>
-    </div>
+    </section>
 
     <script>
-        async function carregarItens() {
-            const resposta = await fetch('/itens');
-            const lista = await resposta.json();
-            const caixa = document.getElementById('itens');
-            
-            caixa.innerHTML = '';
+        let usuarioLogado = false;
+        let usuarioIdLogado = null;
 
-            lista.forEach(dado => {
-                caixa.innerHTML += `
-                    <div class="card-item">
-                        ${dado.imagem ? `<img src="${dado.imagem}" alt="${dado.item}">` : ''}
-                        <p><strong>ITEM:</strong> ${dado.item}</p>
-                        <p><strong>DONO:</strong> ${dado.nome}</p>
-                        <p><strong>DETALHES:</strong> ${dado.detalhes || 'Sem detalhes'}</p>
-                        <p><strong>LOCAL:</strong> ${dado.lugar}</p>
-                        <p><strong>CONTATO:</strong> ${dado.contato}</p>
-                    </div>
-                `;
-            });
+        function mostrarSecao(secao) {
+            document.getElementById('secao-landing').style.display = (secao === 'landing') ? 'block' : 'none';
+            document.getElementById('secao-login').style.display = (secao === 'login') ? 'block' : 'none';
+            document.getElementById('secao-mural').style.display = (secao === 'mural') ? 'flex' : 'none';
+            document.getElementById('secao-registrar').style.display = (secao === 'registrar') ? 'block' : 'none';
         }
 
-        carregarItens();
+        function irParaRegistro() {
+            if (usuarioLogado) {
+                mostrarSecao('registrar');
+            } else {
+                exibirAlerta('Faça login ou crie uma conta para registrar um item.');
+                mostrarSecao('login');
+            }
+        }
+
+        function exibirAlerta(mensagem) {
+            const caixaAlerta = document.getElementById('alerta-erro');
+            caixaAlerta.textContent = mensagem;
+            caixaAlerta.style.display = 'block';
+        }
+
+        async function verificarSessao() {
+            try {
+                const res = await fetch('/me');
+                const dados = await res.json();
+                const barra = document.getElementById('barra-navegacao');
+                usuarioLogado = dados.logado;
+                usuarioIdLogado = dados.id;
+
+                if (dados.logado) {
+                    barra.innerHTML = `
+                        <span class="usuario-ola">Olá, ${dados.nome}</span>
+                        <button type="button" class="btn-nav" onclick="mostrarSecao('landing')">Início</button>
+                        <button type="button" class="btn-nav" onclick="mostrarSecao('mural')">Ver Mural</button>
+                        <button type="button" class="btn-nav destaque" onclick="mostrarSecao('registrar')">Registrar Item</button>
+                        <a href="/sair" class="btn-nav sair">Sair</a>
+                    `;
+                    document.getElementById('nome').value = dados.nome;
+                }
+            } catch (e) {
+                console.error('Erro ao verificar sessão:', e);
+            }
+
+            const params = new URLSearchParams(window.location.search);
+            const aba = params.get('aba');
+            const erro = params.get('erro');
+
+            if (erro === 'invalidos') {
+                exibirAlerta('E-mail ou senha incorretos.');
+                mostrarSecao('login');
+            } else if (erro === 'email_existente') {
+                exibirAlerta('Este e-mail já está cadastrado. Entre na sua conta ao lado.');
+                mostrarSecao('login');
+            } else if (erro === 'precisa_logar') {
+                exibirAlerta('Faça login ou crie uma conta para continuar.');
+                mostrarSecao('login');
+            } else if (aba === 'mural') {
+                mostrarSecao('mural');
+            } else if (aba === 'registrar' && usuarioLogado) {
+                mostrarSecao('registrar');
+            }
+        }
+
+        async function excluirItem(id) {
+            if (!confirm('Tem certeza que deseja excluir este item do mural?')) return;
+
+            try {
+                const resposta = await fetch(`/excluir/${id}`, { method: 'POST' });
+                const resultado = await resposta.json();
+
+                if (resposta.ok && resultado.sucesso) {
+                    carregarItens();
+                } else {
+                    alert(resultado.erro || 'Não foi possível excluir o item.');
+                }
+            } catch (e) {
+                alert('Erro de conexão ao tentar excluir o item.');
+            }
+        }
+
+        async function carregarItens() {
+            try {
+                const resposta = await fetch('/itens');
+                const lista = await resposta.json();
+                const caixa = document.getElementById('itens');
+
+                if (lista.length === 0) {
+                    caixa.innerHTML = `<p class="vazio-aviso">Nenhum item registrado no mural ainda.</p>`;
+                    return;
+                }
+
+                caixa.innerHTML = '';
+
+                lista.forEach(dado => {
+                    const ehDono = usuarioLogado && dado.usuario_id !== null && Number(dado.usuario_id) === Number(usuarioIdLogado);
+
+                    caixa.innerHTML += `
+                        <div class="card-item">
+                            ${dado.imagem ? `<img src="${dado.imagem}" alt="${dado.item}">` : `<div class="sem-foto">Sem foto</div>`}
+                            <div class="card-corpo">
+                                <h3>${dado.item}</h3>
+                                <p><strong>Responsável:</strong> ${dado.nome}</p>
+                                <p><strong>Detalhes:</strong> ${dado.detalhes || 'Sem detalhes adicionais'}</p>
+                                <p><strong>Local:</strong> ${dado.lugar}</p>
+                                <p class="contato-destaque"><strong>Contato:</strong> ${dado.contato}</p>
+                                ${ehDono ? `<button type="button" class="btn-excluir" onclick="excluirItem(${dado.id})">Excluir Item</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (e) {
+                console.error('Erro ao carregar itens:', e);
+            }
+        }
+
+        async function iniciar() {
+            await verificarSessao();
+            await carregarItens();
+        }
+
+        iniciar();
     </script>
 </body>
 </html>
